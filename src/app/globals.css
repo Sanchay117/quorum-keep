@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+:root {
+  --ground: #f6f5f2;
+  --ground-alt: #eeede8;
+  --surface: #fbfaf7;
+  --dark-panel: #141619;
+  --dark-card: #1b1e23;
+  --dark-hairline: #2a2f37;
+  --ink: #141517;
+  --ink-muted: #565a62;
+  --ink-faint: #848993;
+  --hairline: #dbd9d1;
+  --accent: #d93829;
+  --accent-hover: #bd2d20;
+  --accent-soft: #fdf0ee;
+  --accent-dark: #ff6252;
+  --ok: #157f4b;
+  --ok-soft: #ecf8f2;
+  --warn: #a65f0a;
+  --warn-soft: #fdf4e4;
+  --danger: #d93829;
+  --danger-soft: #fdf0ee;
+  --shadow-card: 0 1px 2px rgba(20, 21, 23, 0.04), 0 8px 24px rgba(20, 21, 23, 0.05);
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.heading-display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.heading-section {
+  font-weight: 500;
+  letter-spacing: -0.038em;
+  line-height: 1.12;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.card-paper {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.card-subtle {
+  background: var(--ground-alt);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0.78;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: riseIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dark-scroll {
+  scrollbar-color: #3a404b #141619;
+  scrollbar-width: thin;
+}
+
+.dark-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.dark-scroll::-webkit-scrollbar-track {
+  background: #141619;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: #3a404b;
+  border-radius: 9999px;
+}
+
+@keyframes pulseLive {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+}
+
+.dot-live {
+  animation: pulseLive 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .dot-live {
+    animation: none;
+  }
+}

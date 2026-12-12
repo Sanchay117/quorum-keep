@@ -1,0 +1,32 @@
+{
+  "name": "quorum-keep",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3171",
+    "build": "next build",
+    "start": "next start -p 3171",
+    "lint": "next lint",
+    "test": "vitest run",
+    "snapshot": "tsx scripts/capture-snapshot.ts",
+    "check-l1": "tsx scripts/quorum-cli.ts"
+  },
+  "dependencies": {
+    "@avalanche-sdk/client": "^0.1.4",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "viem": "2.37.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.15.29",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "tailwindcss": "^4.1.8",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
