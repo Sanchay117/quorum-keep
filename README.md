@@ -2,7 +2,7 @@
 
 **Weighted 67% quorum countdowns and permissionless batch P-Chain top-ups for every Avalanche L1.**
 
-**Live App:** `<your-vercel-url>` | **Demo Video:** `<your-90s-video-url>` | **Mainnet Census:** `/proof` | **Fuji Sandbox:** `/try`
+**Live App:** https://quorum-keep.vercel.app | **Demo Video:** `<your-90s-video-url>` | **Mainnet Census:** https://quorum-keep.vercel.app/proof | **Fuji Sandbox:** https://quorum-keep.vercel.app/try
 
 ---
 
