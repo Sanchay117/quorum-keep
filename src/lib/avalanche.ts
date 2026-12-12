@@ -43,30 +43,43 @@ interface SnapshotPayload {
   validators: L1ValidatorRaw[];
 }
 
-interface CachedEntry {
+interface RawCachedEntry {
   expiresAt: number;
-  dataset: FleetDataset;
+  fetchedAtIso: string;
+  avaxUsdPrice: number;
+  rawValidators: L1ValidatorRaw[];
+  subnetNames: Record<string, string>;
 }
 
-const cache = new Map<string, CachedEntry>();
+const rawCache = new Map<NetworkId, RawCachedEntry>();
 
-async function fetchJson<T>(url: string, timeoutMs = 9000): Promise<T> {
-  const res = await fetch(url, {
+async function fetchJson<T>(
+  url: string,
+  timeoutMs = 7000,
+  revalidateSeconds?: number,
+): Promise<T> {
+  const fetchInit: RequestInit & { next?: { revalidate: number } } = {
     headers: { Accept: "application/json", "User-Agent": "quorum-keep/0.1" },
-    cache: "no-store",
     signal: AbortSignal.timeout(timeoutMs),
-  });
+  };
+  if (typeof revalidateSeconds === "number" && revalidateSeconds > 0) {
+    fetchInit.next = { revalidate: revalidateSeconds };
+  } else {
+    fetchInit.cache = "no-store";
+  }
+  const res = await fetch(url, fetchInit);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} from ${url}`);
   }
   return (await res.json()) as T;
 }
 
-async function fetchAvaxUsdPrice(fallback = 5.8): Promise<number> {
+async function fetchAvaxUsdPrice(fallback = 5.8, forceRefresh = false): Promise<number> {
   try {
     const data = await fetchJson<{ "avalanche-2"?: { usd?: number } }>(
       "https://api.coingecko.com/api/v3/simple/price?ids=avalanche-2&vs_currencies=usd",
-      4500,
+      3500,
+      forceRefresh ? undefined : 300,
     );
     const usd = data?.["avalanche-2"]?.usd;
     return typeof usd === "number" && Number.isFinite(usd) && usd > 0 ? usd : fallback;
@@ -75,10 +88,15 @@ async function fetchAvaxUsdPrice(fallback = 5.8): Promise<number> {
   }
 }
 
-async function fetchPaginatedValidators(network: NetworkId, maxPages = 24): Promise<L1ValidatorRaw[]> {
+async function fetchPaginatedValidators(
+  network: NetworkId,
+  maxPages = 24,
+  forceRefresh = false,
+): Promise<L1ValidatorRaw[]> {
   const apiNet = network === "fuji" ? "testnet" : "mainnet";
   const all: L1ValidatorRaw[] = [];
   let pageToken: string | undefined;
+  const revalidate = forceRefresh ? undefined : 300;
 
   for (let i = 0; i < maxPages; i++) {
     const url =
@@ -87,7 +105,7 @@ async function fetchPaginatedValidators(network: NetworkId, maxPages = 24): Prom
     const page = await fetchJson<{
       validators?: Array<Record<string, unknown>>;
       nextPageToken?: string;
-    }>(url, 9000);
+    }>(url, 6500, revalidate);
     const rows = page.validators ?? [];
     for (const r of rows) {
       if (typeof r.validationId !== "string" || typeof r.subnetId !== "string") continue;
@@ -111,27 +129,37 @@ async function fetchPaginatedValidators(network: NetworkId, maxPages = 24): Prom
   return all;
 }
 
-async function fetchBlockchainNames(network: NetworkId, maxPages = 14): Promise<Record<string, string>> {
+async function fetchBlockchainNames(
+  network: NetworkId,
+  maxPages = 3,
+  forceRefresh = false,
+): Promise<Record<string, string>> {
+  const snap = (network === "fuji" ? fujiSnapshot : mainnetSnapshot) as unknown as SnapshotPayload;
+  const map: Record<string, string> = { ...(snap.subnetNames ?? {}) };
   const apiNet = network === "fuji" ? "testnet" : "mainnet";
-  const map: Record<string, string> = {};
   let pageToken: string | undefined;
+  const revalidate = forceRefresh ? undefined : 3600;
 
-  for (let i = 0; i < maxPages; i++) {
-    const url =
-      `${DATA_API_BASE}/v1/networks/${apiNet}/blockchains?pageSize=100` +
-      (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
-    const page = await fetchJson<{
-      blockchains?: Array<{ subnetId?: string; blockchainName?: string }>;
-      nextPageToken?: string;
-    }>(url, 8000);
-    const rows = page.blockchains ?? [];
-    for (const b of rows) {
-      if (b.subnetId && b.blockchainName && !map[b.subnetId]) {
-        map[b.subnetId] = b.blockchainName;
+  try {
+    for (let i = 0; i < maxPages; i++) {
+      const url =
+        `${DATA_API_BASE}/v1/networks/${apiNet}/blockchains?pageSize=100` +
+        (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+      const page = await fetchJson<{
+        blockchains?: Array<{ subnetId?: string; blockchainName?: string }>;
+        nextPageToken?: string;
+      }>(url, 5000, revalidate);
+      const rows = page.blockchains ?? [];
+      for (const b of rows) {
+        if (b.subnetId && b.blockchainName && !map[b.subnetId]) {
+          map[b.subnetId] = b.blockchainName;
+        }
       }
+      if (!page.nextPageToken || rows.length === 0) break;
+      pageToken = page.nextPageToken;
     }
-    if (!page.nextPageToken || rows.length === 0) break;
-    pageToken = page.nextPageToken;
+  } catch {
+    // Keep bundled subnet name map when blockchain name refresh fails
   }
   return map;
 }
@@ -217,35 +245,50 @@ export async function getFleetDataset(
   options?: { forceRefresh?: boolean; feeMultiplier?: number },
 ): Promise<FleetDataset> {
   const feeMultiplier = options?.feeMultiplier ?? 1;
-  const key = `${network}:${feeMultiplier}`;
+  const forceRefresh = Boolean(options?.forceRefresh);
   const now = Date.now();
-  const hit = cache.get(key);
-  if (!options?.forceRefresh && hit && hit.expiresAt > now) {
-    return hit.dataset;
+  const hit = rawCache.get(network);
+  if (!forceRefresh && hit && hit.expiresAt > now) {
+    return buildFleetDataset(
+      network,
+      "live",
+      hit.fetchedAtIso,
+      hit.avaxUsdPrice,
+      hit.rawValidators,
+      hit.subnetNames,
+      feeMultiplier,
+    );
   }
 
   try {
     const [rawValidators, subnetNames, avaxUsdPrice] = await Promise.all([
-      fetchPaginatedValidators(network, network === "fuji" ? 10 : 25),
-      fetchBlockchainNames(network, network === "fuji" ? 8 : 14),
-      fetchAvaxUsdPrice(5.8),
+      fetchPaginatedValidators(network, network === "fuji" ? 8 : 22, forceRefresh),
+      fetchBlockchainNames(network, network === "fuji" ? 2 : 3, forceRefresh),
+      fetchAvaxUsdPrice(5.8, forceRefresh),
     ]);
 
     if (rawValidators.length === 0) {
       return getBundledSnapshot(network, feeMultiplier);
     }
 
-    const dataset = buildFleetDataset(
+    const fetchedAtIso = new Date().toISOString();
+    rawCache.set(network, {
+      expiresAt: now + CACHE_TTL_MS,
+      fetchedAtIso,
+      avaxUsdPrice,
+      rawValidators,
+      subnetNames,
+    });
+
+    return buildFleetDataset(
       network,
       "live",
-      new Date().toISOString(),
+      fetchedAtIso,
       avaxUsdPrice,
       rawValidators,
       subnetNames,
       feeMultiplier,
     );
-    cache.set(key, { expiresAt: now + CACHE_TTL_MS, dataset });
-    return dataset;
   } catch {
     return getBundledSnapshot(network, feeMultiplier);
   }
