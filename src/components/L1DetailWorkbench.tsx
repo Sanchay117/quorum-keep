@@ -30,6 +30,7 @@ import {
   type BatchTxProgress,
 } from "@/lib/core-wallet";
 import { QuorumSurvivalChart } from "./QuorumSurvivalChart";
+import { AnimatedNumber } from "./AnimatedNumber";
 
 interface L1DetailWorkbenchProps {
   subnetId: string;
@@ -188,7 +189,7 @@ export function L1DetailWorkbench({
       </div>
 
       {/* Header */}
-      <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="animate-rise mt-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="eyebrow text-[var(--ink-faint)]">ACP-77 L1 fleet workbench</div>
           <h1 className="heading-display mt-1 text-[34px] text-[var(--ink)] sm:text-[44px]">
@@ -235,7 +236,7 @@ export function L1DetailWorkbench({
               fleet.quorum.activeWeightPctNow < 67 ? "text-[var(--danger)]" : "text-[var(--ink)]"
             }`}
           >
-            {fleet.quorum.activeWeightPctNow}%
+            <AnimatedNumber value={fleet.quorum.activeWeightPctNow} decimals={2} suffix="%" />
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
             {fleet.activeValidators} active / {fleet.deadValidators} dead (of {fleet.totalValidators})
@@ -279,10 +280,16 @@ export function L1DetailWorkbench({
         <div className="card-paper p-4">
           <div className="eyebrow text-[var(--ink-faint)]">Planned batch refill</div>
           <div className="mt-1 font-mono text-[24px] font-medium tabular-nums text-[var(--ink)]">
-            {formatAvax(plan.totalAvax)} AVAX
+            <AnimatedNumber
+              value={plan.totalAvax}
+              decimals={plan.totalAvax >= 100 ? 1 : 2}
+              suffix=" AVAX"
+            />
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
-            {plan.items.length} node{plan.items.length === 1 ? "" : "s"} · {formatUsd(plan.totalUsd)} (@ ${avaxUsdPrice.toFixed(2)})
+            {plan.items.length} node{plan.items.length === 1 ? "" : "s"} ·{" "}
+            <AnimatedNumber value={plan.totalUsd} decimals={plan.totalUsd >= 100 ? 0 : 2} prefix="$" />{" "}
+            (@ ${avaxUsdPrice.toFixed(2)})
           </div>
         </div>
       </div>
@@ -336,7 +343,9 @@ export function L1DetailWorkbench({
                 <label htmlFor="trigger-days" className="text-[var(--ink-muted)]">
                   Refill any node below
                 </label>
-                <span className="font-mono font-medium text-[var(--ink)]">{triggerBelowDays} days</span>
+                <span className="rounded-full bg-[var(--ground)] px-2.5 py-0.5 font-mono text-[12px] font-medium tabular-nums text-[var(--ink)]">
+                  {triggerBelowDays} days
+                </span>
               </div>
               <input
                 id="trigger-days"
@@ -350,7 +359,10 @@ export function L1DetailWorkbench({
                   setTriggerBelowDays(next);
                   if (targetRunwayDays < next) setTargetRunwayDays(next + 15);
                 }}
-                className="mt-1.5 w-full accent-[var(--accent)]"
+                className="qk-range mt-2 w-full"
+                style={{
+                  background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${((triggerBelowDays - 7) / (90 - 7)) * 100}%, var(--ground-alt) ${((triggerBelowDays - 7) / (90 - 7)) * 100}%, var(--ground-alt) 100%)`,
+                }}
               />
             </div>
 
@@ -359,7 +371,9 @@ export function L1DetailWorkbench({
                 <label htmlFor="target-days" className="text-[var(--ink-muted)]">
                   Top each selected node up to
                 </label>
-                <span className="font-mono font-medium text-[var(--ink)]">{targetRunwayDays} days</span>
+                <span className="rounded-full bg-[var(--ground)] px-2.5 py-0.5 font-mono text-[12px] font-medium tabular-nums text-[var(--ink)]">
+                  {targetRunwayDays} days
+                </span>
               </div>
               <input
                 id="target-days"
@@ -369,11 +383,14 @@ export function L1DetailWorkbench({
                 step={5}
                 value={targetRunwayDays}
                 onChange={(e) => setTargetRunwayDays(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[var(--accent)]"
+                className="qk-range mt-2 w-full"
+                style={{
+                  background: `linear-gradient(to right, var(--ok) 0%, var(--ok) ${((targetRunwayDays - Math.max(14, triggerBelowDays)) / Math.max(1, 180 - Math.max(14, triggerBelowDays))) * 100}%, var(--ground-alt) ${((targetRunwayDays - Math.max(14, triggerBelowDays)) / Math.max(1, 180 - Math.max(14, triggerBelowDays))) * 100}%, var(--ground-alt) 100%)`,
+                }}
               />
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-[12px] border border-[var(--hairline)] bg-[var(--ground)] px-3.5 py-2.5 text-[13px]">
+            <label className="flex cursor-pointer items-center justify-between rounded-[12px] border border-[var(--hairline)] bg-[var(--ground)] px-3.5 py-2.5 text-[13px] transition-colors hover:border-[var(--hairline-strong)]">
               <span>Include inactive 0-AVAX nodes ({fleet.deadValidators})</span>
               <input
                 type="checkbox"
@@ -440,7 +457,7 @@ export function L1DetailWorkbench({
                   type="button"
                   disabled={runningBatch || plan.items.length === 0}
                   onClick={handleRunCoreBatch}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
+                  className="btn-tactile inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-45"
                 >
                   {runningBatch ? (
                     <>
