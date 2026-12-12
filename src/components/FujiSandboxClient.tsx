@@ -154,15 +154,17 @@ export function FujiSandboxClient({
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="eyebrow text-[var(--accent)]">No sign-up · Live Avalanche Fuji P-Chain</div>
-      <h1 className="heading-display mt-1 text-[34px] text-[var(--ink)] sm:text-[44px]">
-        Test a permissionless ACP-77 batch top-up
-      </h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--ink-muted)]">
-        Pick up to three live Fuji testnet L1 validators below. Because{" "}
-        <code className="font-mono text-[13px] text-[var(--ink)]">IncreaseL1ValidatorBalanceTx</code>{" "}
-        is permissionless on P-Chain, you do not need to own these validators and you never touch their signing keys.
-      </p>
+      <div className="animate-rise">
+        <div className="eyebrow text-[var(--accent)]">No sign-up · Live Avalanche Fuji P-Chain</div>
+        <h1 className="heading-display mt-1 text-[34px] text-[var(--ink)] sm:text-[44px]">
+          Test a permissionless ACP-77 batch top-up
+        </h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--ink-muted)]">
+          Pick up to three live Fuji testnet L1 validators below. Because{" "}
+          <code className="font-mono text-[13px] text-[var(--ink)]">IncreaseL1ValidatorBalanceTx</code>{" "}
+          is permissionless on P-Chain, you do not need to own these validators and you never touch their signing keys.
+        </p>
+      </div>
 
       {/* Honest status banner */}
       <div className="card-subtle mt-5 flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -284,7 +286,7 @@ export function FujiSandboxClient({
             type="button"
             disabled={running || selectedItems.length === 0}
             onClick={runServerSandbox}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
+            className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-45"
           >
             {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
             {demoStatus.configured && demoStatus.demoBalanceAvax >= 0.05
@@ -296,7 +298,7 @@ export function FujiSandboxClient({
             type="button"
             disabled={running || selectedItems.length === 0}
             onClick={runWithCoreWallet}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 py-2.5 text-[14px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--ground-alt)] disabled:opacity-45"
+            className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--ink)] bg-[var(--surface)] px-5 py-2.5 text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--ground-alt)] disabled:opacity-45"
           >
             <Wallet className="h-4 w-4" />
             {hasCoreWallet() ? "Sign live with Core Wallet (Fuji)" : "Connect Core Wallet (Fuji)"}
@@ -306,7 +308,7 @@ export function FujiSandboxClient({
 
       {/* Results panel */}
       {results.length > 0 && (
-        <div className="card-paper mt-6 p-5">
+        <div className="card-paper animate-row-in mt-6 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="eyebrow text-[var(--ink-faint)]">
               Fuji P-Chain execution output (

@@ -23,17 +23,19 @@ export default async function ProofPage() {
       <SiteHeader />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="eyebrow text-[var(--accent)]">Reproducible Mainnet Evidence</div>
-        <h1 className="heading-display mt-1 text-[34px] text-[var(--ink)] sm:text-[44px]">
-          Avalanche ACP-77 L1 Balance Census
-        </h1>
-        <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--ink-muted)]">
-          Before writing Quorum Keep, we queried every registered ACP-77 L1 validator on Avalanche Mainnet directly from{" "}
-          <code className="font-mono text-[13px] text-[var(--ink)]">
-            data-api.avax.network/v1/networks/mainnet/l1Validators
-          </code>{" "}
-          on December 12, 2026. Below is the baseline measurement side-by-side with the live read right now.
-        </p>
+        <div className="animate-rise">
+          <div className="eyebrow text-[var(--accent)]">Reproducible Mainnet Evidence</div>
+          <h1 className="heading-display mt-1 text-[34px] text-[var(--ink)] sm:text-[44px]">
+            Avalanche ACP-77 L1 Balance Census
+          </h1>
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--ink-muted)]">
+            Before writing Quorum Keep, we queried every registered ACP-77 L1 validator on Avalanche Mainnet directly from{" "}
+            <code className="font-mono text-[13px] text-[var(--ink)]">
+              data-api.avax.network/v1/networks/mainnet/l1Validators
+            </code>{" "}
+            on December 12, 2026. Below is the baseline measurement side-by-side with the live read right now.
+          </p>
+        </div>
 
         {/* Baseline vs Live Comparison */}
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
