@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { QuorumHeroDiagram } from "@/components/QuorumHeroDiagram";
 import { FleetExplorer } from "@/components/FleetExplorer";
+import { Reveal } from "@/components/Reveal";
 import { formatRunway } from "@/lib/acp77";
 
 export const dynamic = "force-dynamic";
@@ -78,7 +79,7 @@ export default async function HomePage() {
 
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
         {/* Mechanism-mode dark hero panel */}
-        <section className="rounded-[28px] bg-[var(--dark-panel)] p-6 text-white sm:rounded-[30px] sm:p-10">
+        <section className="dark-panel-surface rounded-[28px] p-6 text-white sm:rounded-[30px] sm:p-10">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="animate-rise lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#2f343d] bg-[#1e2228] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#c7cbd2]">
@@ -103,14 +104,14 @@ export default async function HomePage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a
                   href="#fleets"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                  className="btn-tactile group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-[14px] font-medium text-white hover:bg-[var(--accent-hover)]"
                 >
                   Inspect live fleets
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </a>
                 <Link
                   href="/try"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#3a404b] bg-[#1e2228] px-5 py-3 text-[14px] font-medium text-[#f6f5f2] transition-colors hover:bg-[#282d35]"
+                  className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[#3a404b] bg-[#1e2228] px-5 py-3 text-[14px] font-medium text-[#f6f5f2] hover:border-[#555d6b] hover:bg-[#282d35]"
                 >
                   Try Fuji sandbox (no wallet)
                 </Link>
@@ -122,6 +123,7 @@ export default async function HomePage() {
                 liveLowCount={dataset.totals.lowLt1Avax}
                 liveTotalCount={dataset.totals.activeValidators}
                 spotlightName={beam?.name ?? "beam"}
+                spotlightSubnetId={beam?.subnetId}
                 spotlightLow={beam?.lowValidatorsLt1Avax ?? 78}
                 spotlightTotal={beam?.totalValidators ?? 89}
                 spotlightMinDays={beam?.minActiveDays ?? 0.16}
@@ -132,31 +134,39 @@ export default async function HomePage() {
 
         {/* Facts strip (3 claims + 1 explicit limit) */}
         <section className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card-paper p-4">
-            <div className="eyebrow text-[var(--ink-faint)]">Live mainnet coverage</div>
-            <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
-              Reads all {dataset.totals.uniqueL1s} mainnet ACP-77 L1s and{" "}
-              {dataset.totals.totalValidators.toLocaleString()} validators directly from Glacier.
-            </p>
-          </div>
-          <div className="card-paper p-4">
-            <div className="eyebrow text-[var(--ink-faint)]">Weighted quorum math</div>
-            <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
-              Models real per-node weight against Avalanche&apos;s 67% Warp and Snowman floor.
-            </p>
-          </div>
-          <div className="card-paper p-4">
-            <div className="eyebrow text-[var(--ink-faint)]">Zero custody</div>
-            <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
-              Refills are permissionless P-Chain transactions; validator keys never leave your nodes.
-            </p>
-          </div>
-          <div className="card-paper border-[#e8d5b2] bg-[#fdfaf3] p-4">
-            <div className="eyebrow text-[var(--warn)]">Current limit</div>
-            <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
-              Mainnet refills sign via Core Wallet or exported CLI scripts today; automated C-Chain USDC to P-Chain refill is Milestone 2.
-            </p>
-          </div>
+          <Reveal delayMs={0}>
+            <div className="card-paper h-full p-4">
+              <div className="eyebrow text-[var(--ink-faint)]">Live mainnet coverage</div>
+              <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
+                Reads all {dataset.totals.uniqueL1s} mainnet ACP-77 L1s and{" "}
+                {dataset.totals.totalValidators.toLocaleString()} validators directly from Glacier.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delayMs={55}>
+            <div className="card-paper h-full p-4">
+              <div className="eyebrow text-[var(--ink-faint)]">Weighted quorum math</div>
+              <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
+                Models real per-node weight against Avalanche&apos;s 67% Warp and Snowman floor.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delayMs={110}>
+            <div className="card-paper h-full p-4">
+              <div className="eyebrow text-[var(--ink-faint)]">Zero custody</div>
+              <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
+                Refills are permissionless P-Chain transactions; validator keys never leave your nodes.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delayMs={165}>
+            <div className="card-paper h-full border-[#e8d5b2] bg-[#fdfaf3] p-4">
+              <div className="eyebrow text-[var(--warn)]">Current limit</div>
+              <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink)]">
+                Mainnet refills sign via Core Wallet or exported CLI scripts today; automated C-Chain USDC to P-Chain refill is Milestone 2.
+              </p>
+            </div>
+          </Reveal>
         </section>
 
         {/* Live Fleet Workbench */}
@@ -173,107 +183,123 @@ export default async function HomePage() {
 
         {/* Numbered 4 steps */}
         <section className="mt-16">
-          <div className="eyebrow text-[var(--ink-faint)]">How the mechanism works</div>
-          <h2 className="heading-section mt-1 text-[28px] text-[var(--ink)] sm:text-[34px]">
-            Four steps from silent drain to verified runway
-          </h2>
+          <Reveal>
+            <div className="eyebrow text-[var(--ink-faint)]">How the mechanism works</div>
+            <h2 className="heading-section mt-1 text-[28px] text-[var(--ink)] sm:text-[34px]">
+              Four steps from silent drain to verified runway
+            </h2>
+          </Reveal>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((s) => (
-              <div key={s.num} className="card-paper p-5">
-                <div className="font-mono text-[12px] font-medium text-[var(--accent)]">{s.num}</div>
-                <h3 className="mt-2 text-[16px] font-medium tracking-[-0.02em] text-[var(--ink)]">
-                  {s.title}
-                </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-muted)]">{s.body}</p>
-              </div>
+            {STEPS.map((s, idx) => (
+              <Reveal key={s.num} delayMs={idx * 65}>
+                <div className="card-interactive h-full p-5">
+                  <div className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] font-mono text-[11px] font-medium text-[var(--accent)]">
+                    {s.num}
+                  </div>
+                  <h3 className="mt-3 text-[16px] font-medium tracking-[-0.02em] text-[var(--ink)]">
+                    {s.title}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-muted)]">{s.body}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* Dark Operator Spec Sheet */}
-        <section className="mt-16 rounded-t-[36px] rounded-b-[28px] bg-[var(--dark-panel)] p-6 text-white sm:p-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="eyebrow text-[var(--accent-dark)]">For L1 operators and DevOps</div>
-              <h2 className="heading-section mt-2 text-[28px] text-white sm:text-[34px]">
-                Built for 90-node fleets, not one NodeID at a time
-              </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-[#b4b9c2]">
-                Avalanche Builders Hub alerts cap each account at 20 manual NodeIDs and only send email. Console top-up handles one validator per form. Quorum Keep reads an entire subnet in one click and outputs one reproducible batch plan.
-              </p>
-              {beam && (
-                <Link
-                  href={`/l1/${encodeURIComponent(beam.subnetId)}?net=mainnet`}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#f6f5f2] px-4 py-2.5 text-[13px] font-medium text-[var(--dark-panel)] hover:bg-[#e9e8e4]"
-                >
-                  Open {beam.name} ({beam.totalValidators} nodes, {formatRunway(beam.minActiveDays)} min)
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </div>
+        <Reveal className="mt-16">
+          <section className="dark-panel-surface rounded-t-[36px] rounded-b-[28px] p-6 text-white sm:p-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <div className="eyebrow text-[var(--accent-dark)]">For L1 operators and DevOps</div>
+                <h2 className="heading-section mt-2 text-[28px] text-white sm:text-[34px]">
+                  Built for 90-node fleets, not one NodeID at a time
+                </h2>
+                <p className="mt-3 text-[14px] leading-relaxed text-[#b4b9c2]">
+                  Avalanche Builders Hub alerts cap each account at 20 manual NodeIDs and only send email. Console top-up handles one validator per form. Quorum Keep reads an entire subnet in one click and outputs one reproducible batch plan.
+                </p>
+                {beam && (
+                  <Link
+                    href={`/l1/${encodeURIComponent(beam.subnetId)}?net=mainnet`}
+                    className="btn-tactile group mt-6 inline-flex items-center gap-2 rounded-full bg-[#f6f5f2] px-4 py-2.5 text-[13px] font-medium text-[var(--dark-panel)] hover:bg-[#e9e8e4]"
+                  >
+                    Open {beam.name} ({beam.totalValidators} nodes, {formatRunway(beam.minActiveDays)} min)
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </Link>
+                )}
+              </div>
 
-            <div className="rounded-[20px] border border-[var(--dark-hairline)] bg-[var(--dark-card)] p-5 lg:col-span-7">
-              <div className="eyebrow text-[#8f96a3]">ACP-77 protocol parameters</div>
-              <dl className="mt-4 divide-y divide-[var(--dark-hairline)]">
-                {SPEC_ROWS.map((row) => (
-                  <div key={row.key} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-12 sm:gap-4">
-                    <dt className="font-mono text-[12px] text-[#98a0ad] sm:col-span-4">{row.key}</dt>
-                    <dd className="font-mono text-[12px] text-white sm:col-span-8">{row.val}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="rounded-[20px] border border-[var(--dark-hairline)] bg-[var(--dark-card)] p-5 lg:col-span-7">
+                <div className="eyebrow text-[#8f96a3]">ACP-77 protocol parameters</div>
+                <dl className="mt-4 divide-y divide-[var(--dark-hairline)]">
+                  {SPEC_ROWS.map((row) => (
+                    <div key={row.key} className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-12 sm:gap-4">
+                      <dt className="font-mono text-[12px] text-[#98a0ad] sm:col-span-4">{row.key}</dt>
+                      <dd className="font-mono text-[12px] text-white sm:col-span-8">{row.val}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* Three Ways to Check */}
         <section className="mt-16">
-          <div className="eyebrow text-[var(--ink-faint)]">Verify it yourself</div>
-          <h2 className="heading-section mt-1 text-[28px] text-[var(--ink)] sm:text-[34px]">
-            Three ways to check Quorum Keep in under two minutes
-          </h2>
+          <Reveal>
+            <div className="eyebrow text-[var(--ink-faint)]">Verify it yourself</div>
+            <h2 className="heading-section mt-1 text-[28px] text-[var(--ink)] sm:text-[34px]">
+              Three ways to check Quorum Keep in under two minutes
+            </h2>
+          </Reveal>
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Link href="/try" className="card-paper group p-5 transition-colors hover:border-[var(--ink)]">
-              <div className="eyebrow text-[var(--accent)]">Try it · Fuji testnet · 30 sec</div>
-              <h3 className="mt-2 text-[17px] font-medium text-[var(--ink)]">
-                Zero-wallet Fuji batch sandbox
-              </h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
-                Select live Fuji ACP-77 L1 validators, verify the P-Chain top-up payload against live Fuji fee state, or sign with Core Wallet.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] text-[var(--ink)] group-hover:underline">
-                Open /try <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
+            <Reveal delayMs={0}>
+              <Link href="/try" className="card-interactive group block h-full p-5 hover:border-[var(--ink)]">
+                <div className="eyebrow text-[var(--accent)]">Try it · Fuji testnet · 30 sec</div>
+                <h3 className="mt-2 text-[17px] font-medium text-[var(--ink)]">
+                  Zero-wallet Fuji batch sandbox
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                  Select live Fuji ACP-77 L1 validators, verify the P-Chain top-up payload against live Fuji fee state, or sign with Core Wallet.
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] text-[var(--ink)] group-hover:underline">
+                  Open /try <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </Reveal>
 
-            <Link
-              href={cliffDemo ? `/l1/${encodeURIComponent(cliffDemo.subnetId)}?net=mainnet` : "/#fleets"}
-              className="card-paper group p-5 transition-colors hover:border-[var(--ink)]"
-            >
-              <div className="eyebrow text-[var(--ink-faint)]">Simulate · Live mainnet · 45 sec</div>
-              <h3 className="mt-2 text-[17px] font-medium text-[var(--ink)]">
-                Rescue {cliffDemo?.name ?? "L1"} ({formatRunway(cliffDemo?.quorum.quorumLossDays ?? null)} to 67% cliff)
-              </h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
-                Watch the 67% weighted quorum survival curve jump from {formatRunway(cliffDemo?.quorum.quorumLossDays ?? null)} to 60d+ after one batch refill and export the platform-cli bash runbook.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] text-[var(--ink)] group-hover:underline">
-                Inspect {cliffDemo?.name ?? "L1"} <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
+            <Reveal delayMs={70}>
+              <Link
+                href={cliffDemo ? `/l1/${encodeURIComponent(cliffDemo.subnetId)}?net=mainnet` : "/#fleets"}
+                className="card-interactive group block h-full p-5 hover:border-[var(--ink)]"
+              >
+                <div className="eyebrow text-[var(--ink-faint)]">Simulate · Live mainnet · 45 sec</div>
+                <h3 className="mt-2 text-[17px] font-medium text-[var(--ink)]">
+                  Rescue {cliffDemo?.name ?? "L1"} ({formatRunway(cliffDemo?.quorum.quorumLossDays ?? null)} to 67% cliff)
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                  Watch the 67% weighted quorum survival curve jump from {formatRunway(cliffDemo?.quorum.quorumLossDays ?? null)} to 60d+ after one batch refill and export the platform-cli bash runbook.
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] text-[var(--ink)] group-hover:underline">
+                  Inspect {cliffDemo?.name ?? "L1"} <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </Reveal>
 
-            <Link href="/proof" className="card-paper group p-5 transition-colors hover:border-[var(--ink)]">
-              <div className="eyebrow text-[var(--ink-faint)]">Check it · Mainnet census · 60 sec</div>
-              <h3 className="mt-2 text-[17px] font-medium text-[var(--ink)]">
-                Reproducible Dec 12, 2026 census
-              </h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
-                Audit our full 80-L1, 1,922-validator baseline measurement and re-query Glacier live to see what changed since Dec 12.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] text-[var(--ink)] group-hover:underline">
-                Open /proof <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
+            <Reveal delayMs={140}>
+              <Link href="/proof" className="card-interactive group block h-full p-5 hover:border-[var(--ink)]">
+                <div className="eyebrow text-[var(--ink-faint)]">Check it · Mainnet census · 60 sec</div>
+                <h3 className="mt-2 text-[17px] font-medium text-[var(--ink)]">
+                  Reproducible Dec 12, 2026 census
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                  Audit our full 80-L1, 1,922-validator baseline measurement and re-query Glacier live to see what changed since Dec 12.
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] text-[var(--ink)] group-hover:underline">
+                  Open /proof <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </Reveal>
           </div>
         </section>
 
@@ -351,26 +377,28 @@ export default async function HomePage() {
         </section>
 
         {/* Close */}
-        <section className="mt-14 text-center">
-          <p className="heading-section mx-auto max-w-2xl text-[24px] text-[var(--ink)] sm:text-[30px]">
-            No Avalanche L1 should lose consensus because a P-Chain balance quietly hit zero.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a
-              href="#fleets"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--dark-panel)] px-5 py-3 text-[14px] font-medium text-white hover:bg-[#272b31]"
-            >
-              Check your L1 now
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              href="/try"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-5 py-3 text-[14px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
-            >
-              Try Fuji sandbox
-            </Link>
-          </div>
-        </section>
+        <Reveal>
+          <section className="mt-14 text-center">
+            <p className="heading-section mx-auto max-w-2xl text-[24px] text-[var(--ink)] sm:text-[30px]">
+              No Avalanche L1 should lose consensus because a P-Chain balance quietly hit zero.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <a
+                href="#fleets"
+                className="btn-tactile group inline-flex items-center gap-2 rounded-full bg-[var(--dark-panel)] px-5 py-3 text-[14px] font-medium text-white hover:bg-[#272b31]"
+              >
+                Check your L1 now
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </a>
+              <Link
+                href="/try"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-5 py-3 text-[14px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+              >
+                Try Fuji sandbox
+              </Link>
+            </div>
+          </section>
+        </Reveal>
       </main>
 
       <SiteFooter />
