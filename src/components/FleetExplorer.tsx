@@ -9,6 +9,7 @@ import {
   type FleetHealthState,
   type NetworkId,
 } from "@/lib/acp77";
+import { AnimatedNumber } from "./AnimatedNumber";
 
 export interface FleetRow {
   subnetId: string;
@@ -237,7 +238,7 @@ export function FleetExplorer({
         <div className="card-subtle p-4">
           <div className="eyebrow text-[var(--ink-faint)]">L1s tracked ({network})</div>
           <div className="mt-1 font-mono text-[24px] font-medium tabular-nums text-[var(--ink)]">
-            {totals.uniqueL1s}
+            <AnimatedNumber value={totals.uniqueL1s} />
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
             {totals.activeValidators.toLocaleString()} live / {totals.deadValidators.toLocaleString()} inactive nodes
@@ -247,7 +248,7 @@ export function FleetExplorer({
         <div className="card-subtle p-4">
           <div className="eyebrow text-[var(--ink-faint)]">Live nodes &lt; 1 AVAX</div>
           <div className="mt-1 font-mono text-[24px] font-medium tabular-nums text-[var(--accent)]">
-            {totals.lowLt1Avax}
+            <AnimatedNumber value={totals.lowLt1Avax} />
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
             Across {totals.l1sWithLowNodes} live L1{totals.l1sWithLowNodes === 1 ? "" : "s"} ({totals.criticalLt7d} under 7d)
@@ -257,7 +258,9 @@ export function FleetExplorer({
         <div className="card-subtle p-4">
           <div className="eyebrow text-[var(--ink-faint)]">Quorum alert (&lt; 30d)</div>
           <div className="mt-1 font-mono text-[24px] font-medium tabular-nums text-[var(--ink)]">
-            {totals.l1sBelowQuorum + totals.l1sCriticalLt7d + totals.l1sWarningLt30d}
+            <AnimatedNumber
+              value={totals.l1sBelowQuorum + totals.l1sCriticalLt7d + totals.l1sWarningLt30d}
+            />
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
             {totals.l1sBelowQuorum} below 67% today · {totals.l1sAllDead} fully inactive
@@ -325,7 +328,12 @@ export function FleetExplorer({
       )}
 
       {/* Fleet table (desktop) + stacked cards (mobile) */}
-      <div className="card-paper mt-4 overflow-hidden">
+      <div className="card-paper relative mt-4 overflow-hidden">
+        {loading && (
+          <div className="absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden bg-[var(--ground-alt)]">
+            <div className="animate-loading-bar h-full w-1/3 rounded-full bg-[var(--accent)]" />
+          </div>
+        )}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left">
             <thead>
@@ -346,12 +354,20 @@ export function FleetExplorer({
                   </td>
                 </tr>
               ) : (
-                filtered.map((fleet) => {
+                filtered.map((fleet, idx) => {
                   const pill = statusPill(fleet.quorum.state, fleet.lowValidatorsLt1Avax);
+                  const fundedCount = Math.max(0, fleet.activeValidators - fleet.lowValidatorsLt1Avax);
+                  const total = Math.max(1, fleet.totalValidators);
+                  const fundedPct = (fundedCount / total) * 100;
+                  const lowPct = (fleet.lowValidatorsLt1Avax / total) * 100;
+
                   return (
                     <tr
-                      key={fleet.subnetId}
-                      className="transition-colors hover:bg-[var(--ground)]/70"
+                      key={`${filter}-${fleet.subnetId}`}
+                      className={`group transition-colors hover:bg-[var(--ground)]/80 ${
+                        idx < 14 ? "animate-row-in" : ""
+                      }`}
+                      style={idx < 14 ? { animationDelay: `${idx * 22}ms` } : undefined}
                     >
                       <td className="px-5 py-3.5">
                         <div className="font-medium text-[14px] text-[var(--ink)]">{fleet.name}</div>
@@ -375,10 +391,29 @@ export function FleetExplorer({
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-right font-mono text-[13px] tabular-nums">
-                        <span className="text-[var(--ink)]">{fleet.activeValidators}</span>
-                        <span className="text-[var(--ink-faint)]">/{fleet.totalValidators}</span>
+                        <div>
+                          <span className="text-[var(--ink)]">{fleet.activeValidators}</span>
+                          <span className="text-[var(--ink-faint)]">/{fleet.totalValidators}</span>
+                        </div>
+                        <div
+                          className="ml-auto mt-1.5 flex h-1.5 w-20 overflow-hidden rounded-full bg-[#dedbd2]"
+                          title={`${fundedCount} funded, ${fleet.lowValidatorsLt1Avax} under 1 AVAX, ${fleet.deadValidators} dead`}
+                        >
+                          {fundedPct > 0 && (
+                            <span
+                              className="h-full bg-[var(--ok)] transition-all duration-300"
+                              style={{ width: `${fundedPct}%` }}
+                            />
+                          )}
+                          {lowPct > 0 && (
+                            <span
+                              className="h-full bg-[var(--accent)] transition-all duration-300"
+                              style={{ width: `${lowPct}%` }}
+                            />
+                          )}
+                        </div>
                         {fleet.lowValidatorsLt1Avax > 0 && (
-                          <div className="text-[11px] text-[var(--accent)]">
+                          <div className="mt-0.5 text-[10px] text-[var(--accent)]">
                             {fleet.lowValidatorsLt1Avax} &lt; 1 AVAX
                           </div>
                         )}
@@ -423,10 +458,10 @@ export function FleetExplorer({
                       <td className="px-5 py-3.5 text-right">
                         <Link
                           href={`/l1/${encodeURIComponent(fleet.subnetId)}?net=${network}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-white"
+                          className="btn-tactile inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] group-hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-white"
                         >
                           Plan refill
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                         </Link>
                       </td>
                     </tr>
